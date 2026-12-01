@@ -16,7 +16,7 @@ Windows applications intended for managed deployment can use an MSIX with a trus
 
 ## Local Windows packages
 
-After a Windows x64 release build, run `pwsh -File tool/package_windows.ps1` to create the portable ZIP and a Windows 11 test MSIX under `build/distribution`. The portable ZIP opens directly after extraction. For the test MSIX, run the following from an elevated PowerShell on Windows 11. [Microsoft documentation on unsigned MSIX installation](https://learn.microsoft.com/windows/msix/package/unsigned-package)
+After a Windows x64 release build, run `pwsh -File tool/package_windows.ps1` from `app/` to create the portable ZIP and a Windows 11 test MSIX under `build/distribution`. The portable ZIP opens directly after extraction. For the test MSIX, run the following from an elevated PowerShell on Windows 11. [Microsoft documentation on unsigned MSIX installation](https://learn.microsoft.com/windows/msix/package/unsigned-package)
 
 ```powershell
 Add-AppxPackage -Path .\build\distribution\Yusriva-Windows-x64-test.msix -AllowUnsigned

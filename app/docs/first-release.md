@@ -18,5 +18,5 @@ Yusriva gives personal projects time in your week. Pick work days and hours, mov
 - Arabic, English, Spanish, French, Simplified Chinese and Hindi.
 - Dark and light themes, accent colors, and local backup and restore.
 
-Android background alarms depend on system permission and battery settings. Windows can remove pending reminders, while removal from notification history requires package identity. Other platforms have source targets with platform-specific limits. [Platform notes](https://github.com/mohammedhassan2/yusriva/blob/main/docs/platforms.md)
+Android background alarms depend on system permission and battery settings. Windows can remove pending reminders, while removal from notification history requires package identity. Other platforms have source targets with platform-specific limits. [Platform notes](https://github.com/mohammedhassan2/yusriva/blob/main/app/docs/platforms.md)
 

@@ -1,0 +1,7 @@
+/build/
+/coverage/
+/lib/l10n/generated/
+/android/app/debug/
+/android/app/profile/
+/android/app/release/
+/release-signing/

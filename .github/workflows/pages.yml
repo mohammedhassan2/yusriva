@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - site/**
-      - tool/build_site.mjs
+      - app/site/**
+      - app/tool/build_site.mjs
       - .github/workflows/pages.yml
   workflow_dispatch:
   workflow_call:
@@ -23,6 +23,9 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: app
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -41,7 +44,7 @@ jobs:
           node tool/build_site.mjs "$GITHUB_REPOSITORY" "$RUNNER_TEMP/yusriva-release.json" build/site "${SITE_BASE_URL%/}/"
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
-          path: build/site
+          path: app/build/site
       - uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
         id: deployment
 

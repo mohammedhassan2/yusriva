@@ -113,7 +113,7 @@ function render(language, t) {
         <div>
           <p>${escape(t.privacyBody)}</p>
           <p>${escape(t.privacyDetails)}</p>
-          ${link(`${github}/blob/main/PRIVACY.md`, t.privacyLink)}
+          ${link(`${github}/blob/main/app/PRIVACY.md`, t.privacyLink)}
         </div>
       </div>
     </section>
@@ -149,7 +149,7 @@ function render(language, t) {
   <footer>
     <div class="wrap">
       <p><strong>Yusriva</strong> · ${escape(t.free)}</p>
-      <div class="footer-links">${link(`${github}/issues/new/choose`, t.issues)}${link(`${github}/blob/main/CONTRIBUTING.md`, t.contribute)}${link(github, t.source)}</div>
+      <div class="footer-links">${link(`${github}/issues/new/choose`, t.issues)}${link(`${github}/blob/main/.github/CONTRIBUTING.md`, t.contribute)}${link(github, t.source)}</div>
     </div>
   </footer>
 </body>

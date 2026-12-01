@@ -23,6 +23,9 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: windows-2025-vs2026
+    defaults:
+      run:
+        working-directory: app
     strategy:
       fail-fast: false
       matrix:
@@ -85,7 +88,7 @@ jobs:
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: release-${{ matrix.platform }}
-          path: build/official/Yusriva-*
+          path: app/build/official/Yusriva-*
           if-no-files-found: error
           compression-level: 0
           retention-days: 5
@@ -93,6 +96,9 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: app
     permissions:
       contents: write
     steps:
@@ -102,7 +108,7 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           pattern: release-*
-          path: build/official
+          path: app/build/official
           merge-multiple: true
       - name: Generate SHA-256 checksums and publish the approved version
         env:
@@ -114,7 +120,7 @@ jobs:
           version="${RELEASE_TAG#v}"
           awk -v header="## $version" '$0 == header {found=1; next} /^## / && found {exit} found {print}' CHANGELOG.md > "$RUNNER_TEMP/yusriva-notes.md"
           test -s "$RUNNER_TEMP/yusriva-notes.md"
-          printf '\nAndroid uses the official release key. The Windows packages are unsigned. See [installation and platform details](https://github.com/%s/blob/main/docs/platforms.md).\n' "$GITHUB_REPOSITORY" >> "$RUNNER_TEMP/yusriva-notes.md"
+          printf '\nAndroid uses the official release key. The Windows packages are unsigned. See [installation and platform details](https://github.com/%s/blob/main/app/docs/platforms.md).\n' "$GITHUB_REPOSITORY" >> "$RUNNER_TEMP/yusriva-notes.md"
           gh release create "$RELEASE_TAG" build/official/Yusriva-Android.apk build/official/Yusriva-Windows-Setup.exe build/official/Yusriva-Windows-Portable.zip build/official/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Yusriva $RELEASE_TAG" --draft --notes-file "$RUNNER_TEMP/yusriva-notes.md"
           gh release edit "$RELEASE_TAG" --draft=false --latest
 

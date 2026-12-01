@@ -1,6 +1,6 @@
 # Third-party notices
 
-The [MIT license](LICENSE) covers original Yusriva code and artwork. Dependencies and redistributed binaries retain their respective licenses.
+The [MIT license](../LICENSE) covers original Yusriva code and artwork. Dependencies and redistributed binaries retain their respective licenses.
 
 - Flutter, Dart, Material UI and the Dart bindings used by Yusriva include BSD-licensed components. Dependency versions are recorded in [pubspec.lock](pubspec.lock).
 - The app uses Flutter’s Material Icons font. It is distributed under Apache License 2.0. [Material Icons license](https://github.com/google/material-design-icons/blob/master/LICENSE)

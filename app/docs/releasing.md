@@ -1,6 +1,6 @@
 # Releasing Yusriva
 
-The GitHub Actions release workflow publishes only when a maintainer starts it manually from `main`. Set the app version in `pubspec.yaml` and update [CHANGELOG.md](../CHANGELOG.md) first. Use a larger build number for Android updates.
+The GitHub Actions release workflow publishes only when a maintainer starts it manually from `main`. Set the app version in [pubspec.yaml](../pubspec.yaml) and update [CHANGELOG.md](../CHANGELOG.md) first. Use a larger build number for Android updates. Run the local commands below from `app/`.
 
 ## Android signing
 

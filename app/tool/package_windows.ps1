@@ -27,7 +27,7 @@ try {
   if (Test-Path -LiteralPath $yusrivaDebugKernel -PathType Leaf) {
     Remove-Item -LiteralPath $yusrivaDebugKernel
   }
-  Copy-Item -LiteralPath (Join-Path $yusrivaRoot 'LICENSE') -Destination $yusrivaStage
+  Copy-Item -LiteralPath (Join-Path (Split-Path -Parent $yusrivaRoot) 'LICENSE') -Destination $yusrivaStage
   $yusrivaZip = Join-Path $yusrivaDist 'Yusriva-Windows-x64.zip'
   Compress-Archive -Path (Join-Path $yusrivaStage '*') -DestinationPath $yusrivaZip -Force
   Get-ChildItem -LiteralPath $yusrivaSource |

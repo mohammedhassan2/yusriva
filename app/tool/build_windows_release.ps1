@@ -25,7 +25,7 @@ try {
     Copy-Item -Path (Join-Path $yusrivaRelease '*') -Destination $yusrivaStage -Recurse
     $yusrivaKernel = Join-Path $yusrivaStage 'data/flutter_assets/kernel_blob.bin'
     if (Test-Path -LiteralPath $yusrivaKernel) { Remove-Item -LiteralPath $yusrivaKernel }
-    Copy-Item -Path @('LICENSE','THIRD_PARTY_NOTICES.md') -Destination $yusrivaStage
+    Copy-Item -LiteralPath @('../LICENSE', 'THIRD_PARTY_NOTICES.md') -Destination $yusrivaStage
 
     $yusrivaVswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
     $yusrivaVs = & $yusrivaVswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
