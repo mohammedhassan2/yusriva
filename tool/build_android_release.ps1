@@ -23,7 +23,7 @@ try {
         ConvertFrom-SecureString |
         Set-Content -LiteralPath $yusrivaPasswordFile -Encoding ascii
     } else {
-      $yusrivaSecure = Get-Content -Raw -LiteralPath $yusrivaPasswordFile | ConvertTo-SecureString
+      $yusrivaSecure = (Get-Content -Raw -LiteralPath $yusrivaPasswordFile).Trim() | ConvertTo-SecureString
       $env:YUSRIVA_ANDROID_STORE_PASSWORD = [Net.NetworkCredential]::new('', $yusrivaSecure).Password
     }
     $env:YUSRIVA_ANDROID_STORE_FILE = $yusrivaKey
