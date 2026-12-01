@@ -1,0 +1,124 @@
+name: Publish release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Stable version tag, for example v1.0.4
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yusriva-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025-vs2026
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android, windows]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Match the requested tag to the app version
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          $yusrivaVersion = ((Select-String -LiteralPath pubspec.yaml -Pattern '^version: (\d+\.\d+\.\d+)\+\d+$').Matches.Groups[1].Value)
+          if (!$yusrivaVersion -or $env:REQUESTED_TAG -cne "v$yusrivaVersion") { throw 'Release tag does not match pubspec.yaml' }
+      - name: Install the pinned Flutter SDK
+        run: |
+          $yusrivaFlutter = Join-Path $env:RUNNER_TEMP 'yusriva-flutter'
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git $yusrivaFlutter
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          (Join-Path $yusrivaFlutter 'bin') >> $env:GITHUB_PATH
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Restore pinned Dart packages
+        run: flutter pub get --enforce-lockfile
+      - name: Analyze and test
+        if: matrix.platform == 'windows'
+        run: |
+          flutter analyze --no-pub
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          flutter test --no-pub
+      - name: Build the Windows installer and portable ZIP
+        if: matrix.platform == 'windows'
+        run: |
+          $yusrivaCompiler = & ./tool/fetch_nsis.ps1
+          & ./tool/build_windows_release.ps1 -MakeNsis $yusrivaCompiler
+      - name: Prepare Android platform 37
+        if: matrix.platform == 'android'
+        run: |
+          $yusrivaSdkManager = Get-ChildItem "$env:ANDROID_HOME/cmdline-tools" -Filter sdkmanager.bat -Recurse | Select-Object -First 1
+          & $yusrivaSdkManager.FullName 'platforms;android-37.0'
+      - name: Build and verify a release-signed Android APK
+        if: matrix.platform == 'android'
+        env:
+          YUSRIVA_ANDROID_KEYSTORE_BASE64: ${{ secrets.YUSRIVA_ANDROID_KEYSTORE_BASE64 }}
+          YUSRIVA_ANDROID_STORE_PASSWORD: ${{ secrets.YUSRIVA_ANDROID_STORE_PASSWORD }}
+        run: |
+          if (!$env:YUSRIVA_ANDROID_KEYSTORE_BASE64 -or !$env:YUSRIVA_ANDROID_STORE_PASSWORD) { throw 'Official Android signing secrets are required' }
+          $yusrivaKey = Join-Path $env:RUNNER_TEMP 'yusriva-signing.p12'
+          try {
+            [IO.File]::WriteAllBytes($yusrivaKey, [Convert]::FromBase64String($env:YUSRIVA_ANDROID_KEYSTORE_BASE64))
+            Remove-Item Env:YUSRIVA_ANDROID_KEYSTORE_BASE64
+            $env:YUSRIVA_ANDROID_STORE_FILE = $yusrivaKey
+            & ./tool/build_android_release.ps1
+          } finally {
+            if (Test-Path -LiteralPath $yusrivaKey) { Remove-Item -LiteralPath $yusrivaKey }
+          }
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-${{ matrix.platform }}
+          path: build/official/Yusriva-*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 5
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: release-*
+          path: build/official
+          merge-multiple: true
+      - name: Generate SHA-256 checksums and publish the approved version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          node tool/prepare_release.mjs "$GITHUB_REPOSITORY"
+          version="${RELEASE_TAG#v}"
+          awk -v header="## $version" '$0 == header {found=1; next} /^## / && found {exit} found {print}' CHANGELOG.md > "$RUNNER_TEMP/yusriva-notes.md"
+          test -s "$RUNNER_TEMP/yusriva-notes.md"
+          printf '\nAndroid uses the official release key. The Windows packages are unsigned. See [installation and platform details](https://github.com/%s/blob/main/docs/platforms.md).\n' "$GITHUB_REPOSITORY" >> "$RUNNER_TEMP/yusriva-notes.md"
+          gh release create "$RELEASE_TAG" build/official/Yusriva-Android.apk build/official/Yusriva-Windows-Setup.exe build/official/Yusriva-Windows-Portable.zip build/official/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Yusriva $RELEASE_TAG" --draft --notes-file "$RUNNER_TEMP/yusriva-notes.md"
+          gh release edit "$RELEASE_TAG" --draft=false --latest
+
+  site:
+    needs: publish
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+

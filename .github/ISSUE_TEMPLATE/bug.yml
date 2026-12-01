@@ -1,0 +1,24 @@
+name: Bug report
+description: Report a reproducible issue in Yusriva.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Yusriva version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Use sample project names and avoid attaching personal sessions, backups, or credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+

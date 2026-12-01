@@ -1,0 +1,17 @@
+name: Feature suggestion
+description: Suggest an improvement to planning or reviewing personal work sessions.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Yusriva help?
+    validations:
+      required: true
+

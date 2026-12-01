@@ -1,0 +1,32 @@
+name: yusriva
+description: Progress, made simple. An offline workspace for personal projects.
+publish_to: none
+version: 1.0.3+4
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.1"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  characters: ^1.4.1
+  file_picker: ^13.4.1
+  flutter_local_notifications: ^23.0.4
+  flutter_timezone: ^5.1.1
+  intl: ^0.20.3
+  material_ui: ^1.12.0
+  path_provider: ^2.1.6
+  sqflite_ffi: ^0.1.1+2
+  timezone: ^0.11.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+

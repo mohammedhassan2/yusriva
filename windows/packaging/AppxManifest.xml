@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop com rescap">
+  <Identity Name="Yusriva.Progress" Publisher="CN=Yusriva, OID.2.25.311729368913984317654407730594956997722=1"
+    Version="1.0.3.0" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>Yusriva</DisplayName>
+    <PublisherDisplayName>Yusriva contributors</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="en" />
+    <Resource Language="ar" />
+    <Resource Language="es" />
+    <Resource Language="fr" />
+    <Resource Language="zh-Hans" />
+    <Resource Language="hi" />
+  </Resources>
+  <Applications>
+    <Application Id="Yusriva" Executable="yusriva.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="Yusriva" Description="Yusriva"
+        Square44x44Logo="Assets\Square44.png" Square150x150Logo="Assets\Square150.png" BackgroundColor="transparent" />
+      <Extensions>
+        <desktop:Extension Category="windows.toastNotificationActivation">
+          <desktop:ToastNotificationActivation ToastActivatorCLSID="32824e28-eba8-4949-a42c-949e86a93c91" />
+        </desktop:Extension>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:ExeServer Executable="yusriva.exe" Arguments="-Embedding" DisplayName="Yusriva">
+              <com:Class Id="32824e28-eba8-4949-a42c-949e86a93c91" />
+            </com:ExeServer>
+          </com:ComServer>
+        </com:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>
+

@@ -1,0 +1,9 @@
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: strings.dart
+output-class: Strings
+output-dir: lib/l10n/generated
+nullable-getter: false
+header: '// ignore_for_file: deprecated_member_use'
+untranslated-messages-file: .dart_tool/untranslated.json
+
