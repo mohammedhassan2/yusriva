@@ -1,6 +1,12 @@
 name: Publish website
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - tool/build_site.mjs
+      - .github/workflows/pages.yml
   workflow_dispatch:
   workflow_call:
 

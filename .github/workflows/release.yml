@@ -1,6 +1,10 @@
 name: Publish release
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release.yml
   workflow_dispatch:
     inputs:
       tag:
@@ -17,7 +21,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: windows-2025-vs2026
     strategy:
       fail-fast: false
